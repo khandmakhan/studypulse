@@ -49,7 +49,7 @@ jobs:
           root = sdist.name.removesuffix(".tar.gz")
           with tarfile.open(sdist) as archive:
               files = {m.name for m in archive if not m.isdir()}
-              metadata = {"PKG-INFO", "README.md", "pyproject.toml", "pyproject.toml.orig"}
+              metadata = {"PKG-INFO", "README.md", "LICENSE", "pyproject.toml", "pyproject.toml.orig"}
               verify(sdist, files, {f"{root}/{m}" for m in metadata} |
                      {f"{root}/src/{m}" for m in modules})
               project = tomllib.load(archive.extractfile(f"{root}/pyproject.toml"))
@@ -59,7 +59,7 @@ jobs:
           with zipfile.ZipFile(wheel) as archive:
               files = {m.filename for m in archive.infolist() if not m.is_dir()}
               info = f"{root}.dist-info"
-              metadata = {"WHEEL", "METADATA", "RECORD", "entry_points.txt"}
+              metadata = {"WHEEL", "METADATA", "RECORD", "entry_points.txt", "licenses/LICENSE"}
               verify(wheel, files, modules | {f"{info}/{m}" for m in metadata})
               entries = ConfigParser()
               entries.read_string(archive.read(f"{info}/entry_points.txt").decode())
