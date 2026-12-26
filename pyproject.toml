@@ -1,0 +1,17 @@
+[project]
+name = "studypulse"
+version = "0.1.0"
+description = "A personal academic management and study productivity application for students."
+readme = "README.md"
+authors = [
+    { name = "'汉娜'", email = "'handmaakhandmaa@gmail.com'" }
+]
+requires-python = ">=3.14"
+dependencies = []
+
+[project.scripts]
+studypulse = "studypulse:main"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
