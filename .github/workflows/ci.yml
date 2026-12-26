@@ -1,0 +1,76 @@
+name: StudyPulse CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@v7
+      - run: uv python install 3.14
+      - run: uv sync --locked --dev --python 3.14
+
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - run: uv run --locked pytest --cov=studypulse --cov-branch --cov-report=term-missing
+
+      - run: uv build
+      - name: Verify distribution contents and console launcher
+        run: |
+          uv run --locked python - <<'PY'
+          import tarfile
+          import tomllib
+          import zipfile
+          from configparser import ConfigParser
+          from pathlib import Path
+
+          dist = Path("dist")
+          wheel, = dist.glob("*.whl")
+          sdist, = dist.glob("*.tar.gz")
+          modules = {
+              p.relative_to("src").as_posix()
+              for p in Path("src/studypulse").rglob("*.py")
+          }
+          if not {"studypulse/__init__.py", "studypulse/app.py"} <= modules:
+              raise SystemExit("Missing launcher or app module")
+
+          def verify(path, files, expected):
+              if files != expected:
+                  raise SystemExit(f"{path}: missing {expected - files}, unexpected {files - expected}")
+              print(f"{path}: verified {len(modules)} modules and package metadata")
+
+          root = sdist.name.removesuffix(".tar.gz")
+          with tarfile.open(sdist) as archive:
+              files = {m.name for m in archive if not m.isdir()}
+              metadata = {"PKG-INFO", "README.md", "pyproject.toml", "pyproject.toml.orig"}
+              verify(sdist, files, {f"{root}/{m}" for m in metadata} |
+                     {f"{root}/src/{m}" for m in modules})
+              project = tomllib.load(archive.extractfile(f"{root}/pyproject.toml"))
+              if project["project"]["scripts"]["studypulse"] != "studypulse:main":
+                  raise SystemExit("Incorrect sdist launcher")
+
+          with zipfile.ZipFile(wheel) as archive:
+              files = {m.filename for m in archive.infolist() if not m.is_dir()}
+              info = f"{root}.dist-info"
+              metadata = {"WHEEL", "METADATA", "RECORD", "entry_points.txt"}
+              verify(wheel, files, modules | {f"{info}/{m}" for m in metadata})
+              entries = ConfigParser()
+              entries.read_string(archive.read(f"{info}/entry_points.txt").decode())
+              if entries["console_scripts"]["studypulse"] != "studypulse:main":
+                  raise SystemExit("Incorrect wheel launcher")
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studypulse-distributions
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
