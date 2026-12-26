@@ -13,7 +13,10 @@ from .validation import calendar_date, identifier, positive_integer
 
 
 def _validated(
-    db: Connection, course_id: int, study_date: date, duration_minutes: int,
+    db: Connection,
+    course_id: int,
+    study_date: date,
+    duration_minutes: int,
 ) -> StudySession:
     get_course(db, course_id)
     if calendar_date(study_date, "Study date") > date.today():
@@ -23,7 +26,10 @@ def _validated(
 
 
 def create_session(
-    db: Connection, course_id: int, study_date: date, duration_minutes: int,
+    db: Connection,
+    course_id: int,
+    study_date: date,
+    duration_minutes: int,
 ) -> StudySession:
     session = _validated(db, course_id, study_date, duration_minutes)
     return replace(session, id=study.add_session(db, session))
@@ -37,8 +43,11 @@ def get_session(db: Connection, session_id: int) -> StudySession:
 
 
 def list_sessions(
-    db: Connection, *, course_id: int | None = None,
-    start_date: date | None = None, end_date: date | None = None,
+    db: Connection,
+    *,
+    course_id: int | None = None,
+    start_date: date | None = None,
+    end_date: date | None = None,
 ) -> list[StudySession]:
     """Return sessions by date then ID. Either inclusive bound may be omitted."""
     if course_id is not None:
@@ -53,7 +62,11 @@ def list_sessions(
 
 
 def edit_session(
-    db: Connection, session_id: int, course_id: int, study_date: date, duration_minutes: int,
+    db: Connection,
+    session_id: int,
+    course_id: int,
+    study_date: date,
+    duration_minutes: int,
 ) -> StudySession:
     get_session(db, session_id)
     session = _validated(db, course_id, study_date, duration_minutes)

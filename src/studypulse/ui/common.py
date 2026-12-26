@@ -19,9 +19,13 @@ def call[T](operation: Callable[..., T], *args, **kwargs) -> T:
     except (ValueError, RecordNotFoundError) as error:
         st.error(str(error))
     except sqlite3.OperationalError:
-        st.error("Database unavailable. Check the folder and write permissions, close other writers and retry.")
+        st.error(
+            "Database unavailable. Check the folder and write permissions, close other writers and retry."
+        )
     except sqlite3.IntegrityError:
-        st.error("Check the values and linked records, then retry. No changes were saved.")
+        st.error(
+            "Check the values and linked records, then retry. No changes were saved."
+        )
     st.stop()
 
 
@@ -35,7 +39,10 @@ def save(message: str, operation: Callable, *args) -> None:
 def confirm(key: str, label: str, operation: Callable, record_id) -> None:
     with st.expander("Delete record"):
         checked = st.checkbox(f"Confirm deletion of {label}", key=key + "_confirm")
-        if st.button("Delete permanently", disabled=not checked, key=key + "_delete") and checked:
+        if (
+            st.button("Delete permanently", disabled=not checked, key=key + "_delete")
+            and checked
+        ):
             save("Record deleted.", operation, record_id)
 
 

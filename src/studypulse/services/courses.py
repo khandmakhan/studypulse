@@ -17,7 +17,9 @@ def create_course(db: Connection, name: str) -> Course:
 def get_course(db: Connection, course_id: int) -> Course:
     course = academic.find_course(db, identifier(course_id, "Course ID"))
     if course is None:
-        raise RecordNotFoundError(f"Course {course_id} does not exist. Select an existing course.")
+        raise RecordNotFoundError(
+            f"Course {course_id} does not exist. Select an existing course."
+        )
     return course
 
 

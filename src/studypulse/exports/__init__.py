@@ -8,7 +8,8 @@ from studypulse.models import Assignment, Course, Exam, StudySession, WeeklyGoal
 
 
 def csv_bytes[T: (Course, Assignment, Exam, StudySession, WeeklyGoal)](
-    model: type[T], records: list[T],
+    model: type[T],
+    records: list[T],
 ) -> bytes:
     output = StringIO(newline="")
     writer = csv.writer(output)

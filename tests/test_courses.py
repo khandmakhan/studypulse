@@ -11,7 +11,10 @@ from studypulse.services.study import create_session
 
 def test_course_lifecycle(db, other):
     item = courses.create_course(db, "  Algebra\t")
-    assert courses.list_courses(db) == [Course("Algebra", item.id), Course("History", other)]
+    assert courses.list_courses(db) == [
+        Course("Algebra", item.id),
+        Course("History", other),
+    ]
     courses.rename_course(db, item.id, " Logic ")
     assert courses.get_course(db, item.id) == Course("Logic", item.id)
     courses.delete_course(db, item.id)
@@ -37,11 +40,14 @@ def test_blank_name_preserves_existing_courses(db, course):
 day = date(2024, 1, 1)
 
 
-@pytest.mark.parametrize(("create", "args"), [
-    (create_assignment, ("Essay", day, "low")),
-    (create_exam, ("Final", day)),
-    (create_session, (day, 25)),
-])
+@pytest.mark.parametrize(
+    ("create", "args"),
+    [
+        (create_assignment, ("Essay", day, "low")),
+        (create_exam, ("Final", day)),
+        (create_session, (day, 25)),
+    ],
+)
 def test_link_blocks_deletion(db, course, create, args):
     create(db, course, *args)
     with pytest.raises(CourseInUseError, match="Reassign"):

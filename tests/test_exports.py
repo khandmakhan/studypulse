@@ -42,5 +42,7 @@ def test_csv_snapshot(db, populated):
     for name, model, rows in before:
         contents = csv_bytes(model, rows).decode("utf-8")
         header, record = EXPECTED[name]
-        assert list(csv.reader(StringIO(contents))) == ([header, record] if populated else [header])
+        assert list(csv.reader(StringIO(contents))) == (
+            [header, record] if populated else [header]
+        )
     assert snapshot(db) == before

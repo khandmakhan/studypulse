@@ -30,9 +30,9 @@ def test_inclusive_filters_and_same_day_sessions(db, course, other):
     assert study.list_sessions(db, course_id=other) == [extra, last]
     assert study.list_sessions(db, start_date=END) == [last]
     assert study.list_sessions(db, end_date=START) == [first, second, extra]
-    assert study.list_sessions(db, course_id=course, start_date=START, end_date=START) == [
-        first, second
-    ]
+    assert study.list_sessions(
+        db, course_id=course, start_date=START, end_date=START
+    ) == [first, second]
     with pytest.raises(ValueError, match="Start date"):
         study.list_sessions(db, start_date=END, end_date=START)
     with pytest.raises(RecordNotFoundError):

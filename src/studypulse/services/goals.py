@@ -40,13 +40,17 @@ def week_bounds(selected_date: date) -> tuple[date, date]:
     try:
         return monday, monday + timedelta(days=6)
     except OverflowError as error:
-        raise ValueError("Select a week ending within the supported date range.") from error
+        raise ValueError(
+            "Select a week ending within the supported date range."
+        ) from error
 
 
 def set_goal(db: Connection, selected_date: date, target_minutes: int) -> WeeklyGoal:
     """Create or replace the target for the selected week."""
     monday, _ = week_bounds(selected_date)
-    goal = WeeklyGoal(monday, positive_integer(target_minutes, "Weekly target in minutes"))
+    goal = WeeklyGoal(
+        monday, positive_integer(target_minutes, "Weekly target in minutes")
+    )
     study.save_goal(db, goal)
     return goal
 

@@ -15,9 +15,14 @@ def test_exam_lifecycle(db, course, other):
     )
     later = date(2024, 3, 1)
     exams.edit_exam(db, item.id, other, "Final", later, "preparing")
-    assert exams.get_exam(db, item.id).preparation_status is ExamPreparationStatus.PREPARING
+    assert (
+        exams.get_exam(db, item.id).preparation_status
+        is ExamPreparationStatus.PREPARING
+    )
     exams.update_preparation_status(db, item.id, "ready")
-    assert exams.list_exams(db) == [Exam(other, "Final", later, ExamPreparationStatus.READY, item.id)]
+    assert exams.list_exams(db) == [
+        Exam(other, "Final", later, ExamPreparationStatus.READY, item.id)
+    ]
     exams.delete_exam(db, item.id)
     with pytest.raises(RecordNotFoundError):
         exams.get_exam(db, item.id)
@@ -34,9 +39,14 @@ def test_exam_calendar(db, course):
     assert exams.days_remaining(future, date(2023, 12, 31)) == 61
 
 
-@pytest.mark.parametrize(("name", "day", "status"), [
-    (" ", DAY, "ready"), ("Quiz", None, "ready"), ("Quiz", DAY, "finished"),
-])
+@pytest.mark.parametrize(
+    ("name", "day", "status"),
+    [
+        (" ", DAY, "ready"),
+        ("Quiz", None, "ready"),
+        ("Quiz", DAY, "finished"),
+    ],
+)
 def test_invalid_exam(db, course, name, day, status):
     with pytest.raises(ValueError):
         exams.create_exam(db, course, name, day, status)

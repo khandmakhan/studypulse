@@ -21,7 +21,9 @@ def workspace(db_path, monkeypatch):
         monkeypatch.setattr(module, "date", clock)
     # The services resolve omitted reference dates independently of the UI.
     for module in (assignments, exams):
-        monkeypatch.setattr(module, "reference_day", lambda day: TODAY if day is None else day)
+        monkeypatch.setattr(
+            module, "reference_day", lambda day: TODAY if day is None else day
+        )
     return AppTest.from_file(app.__file__, default_timeout=20).run()
 
 
@@ -47,9 +49,12 @@ def test_empty_pages(workspace):
     assert metrics(at)["Assignments completed"] == "No assignments"
     assert metrics(at)["Weekly goal"] == "No goal set"
     for page, hint in [
-        ("Courses", "first course"), ("Assignments", "create a course"),
-        ("Exams", "create a course"), ("Study Sessions", "create a course"),
-        ("Weekly Goals", "first target"), ("Analytics", "No study time"),
+        ("Courses", "first course"),
+        ("Assignments", "create a course"),
+        ("Exams", "create a course"),
+        ("Study Sessions", "create a course"),
+        ("Weekly Goals", "first target"),
+        ("Analytics", "No study time"),
     ]:
         open_page(at, page)
         assert any(hint in message.value for message in at.info)
@@ -131,9 +136,13 @@ def test_record_time_goal_and_dashboard(workspace, db_path):
     assert metrics(at)["Remaining (min)"] == "30"
     open_page(at, "Dashboard")
     assert metrics(at) == {
-        "Active courses": "1", "Pending assignments": "1", "Overdue assignments": "1",
-        "Exams today or later": "1", "Study this week (min)": "90",
-        "Weekly goal": "75.0%", "Assignments completed": "50.0%",
+        "Active courses": "1",
+        "Pending assignments": "1",
+        "Overdue assignments": "1",
+        "Exams today or later": "1",
+        "Study this week (min)": "90",
+        "Weekly goal": "75.0%",
+        "Assignments completed": "50.0%",
     }
     assert at.dataframe[0].value["Exam"].tolist() == ["Final"]
     open_page(at, "Analytics")

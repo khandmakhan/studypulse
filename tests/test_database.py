@@ -1,5 +1,5 @@
-from datetime import date
 import sqlite3
+from datetime import date
 
 import pytest
 
@@ -12,7 +12,11 @@ def test_initialize_commit_close_and_reopen(db_path):
     with database(db_path) as db:
         tables = db.execute("SELECT name FROM sqlite_schema WHERE type='table'")
         assert {row[0] for row in tables} == {
-            "courses", "assignments", "exams", "study_sessions", "weekly_goals"
+            "courses",
+            "assignments",
+            "exams",
+            "study_sessions",
+            "weekly_goals",
         }
         saved = courses.create_course(db, "O'Brien")
     with pytest.raises(sqlite3.ProgrammingError, match="closed"):
@@ -39,20 +43,25 @@ def test_restrict_delete_and_future_update(db, course):
         db.execute("DELETE FROM courses WHERE id=?", (course,))
     with pytest.raises(sqlite3.IntegrityError, match="future"):
         db.execute("UPDATE study_sessions SET study_date='9999-12-31'")
-    assert db.execute("SELECT study_date FROM study_sessions").fetchone() == ("2024-01-01",)
+    assert db.execute("SELECT study_date FROM study_sessions").fetchone() == (
+        "2024-01-01",
+    )
 
 
-@pytest.mark.parametrize("statement", [
-    "INSERT INTO courses(name) VALUES ('  ')",
-    "INSERT INTO assignments VALUES(NULL,1,'A','2023-02-29','low','pending')",
-    "INSERT INTO assignments VALUES(NULL,1,'A','2024-02-29','urgent','pending')",
-    "INSERT INTO exams VALUES(NULL,1,'B','2024-01-01','unknown')",
-    "INSERT INTO study_sessions VALUES(NULL,1,'2024-01-01',0)",
-    "INSERT INTO study_sessions VALUES(NULL,1,'2024-01-01',1.5)",
-    "INSERT INTO study_sessions VALUES(NULL,1,'9999-12-31',10)",
-    "INSERT INTO weekly_goals VALUES('2024-01-02',60)",
-    "INSERT INTO weekly_goals VALUES('2024-01-01',-1)",
-])
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "INSERT INTO courses(name) VALUES ('  ')",
+        "INSERT INTO assignments VALUES(NULL,1,'A','2023-02-29','low','pending')",
+        "INSERT INTO assignments VALUES(NULL,1,'A','2024-02-29','urgent','pending')",
+        "INSERT INTO exams VALUES(NULL,1,'B','2024-01-01','unknown')",
+        "INSERT INTO study_sessions VALUES(NULL,1,'2024-01-01',0)",
+        "INSERT INTO study_sessions VALUES(NULL,1,'2024-01-01',1.5)",
+        "INSERT INTO study_sessions VALUES(NULL,1,'9999-12-31',10)",
+        "INSERT INTO weekly_goals VALUES('2024-01-02',60)",
+        "INSERT INTO weekly_goals VALUES('2024-01-01',-1)",
+    ],
+)
 def test_schema_rejects_invalid_rows(db, statement):
     db.execute("INSERT INTO courses VALUES(1,'Math')")
     with pytest.raises(sqlite3.IntegrityError):

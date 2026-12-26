@@ -14,7 +14,10 @@ from .validation import calendar_date, choice, identifier, reference_day, text
 
 
 def _validated(
-    db: Connection, course_id: int, name: str, exam_date: date,
+    db: Connection,
+    course_id: int,
+    name: str,
+    exam_date: date,
     preparation_status: ExamPreparationStatus | str,
 ) -> Exam:
     get_course(db, course_id)
@@ -27,7 +30,10 @@ def _validated(
 
 
 def create_exam(
-    db: Connection, course_id: int, name: str, exam_date: date,
+    db: Connection,
+    course_id: int,
+    name: str,
+    exam_date: date,
     preparation_status: ExamPreparationStatus | str = ExamPreparationStatus.NOT_STARTED,
 ) -> Exam:
     item = _validated(db, course_id, name, exam_date, preparation_status)
@@ -43,7 +49,11 @@ def get_exam(db: Connection, exam_id: int) -> Exam:
 
 
 def edit_exam(
-    db: Connection, exam_id: int, course_id: int, name: str, exam_date: date,
+    db: Connection,
+    exam_id: int,
+    course_id: int,
+    name: str,
+    exam_date: date,
     preparation_status: ExamPreparationStatus | str,
 ) -> Exam:
     """Replace all editable fields while retaining the record ID."""
@@ -55,10 +65,14 @@ def edit_exam(
 
 
 def update_preparation_status(
-    db: Connection, exam_id: int, preparation_status: ExamPreparationStatus | str,
+    db: Connection,
+    exam_id: int,
+    preparation_status: ExamPreparationStatus | str,
 ) -> Exam:
     item = get_exam(db, exam_id)
-    updated = replace(item, preparation_status=choice(ExamPreparationStatus, preparation_status))
+    updated = replace(
+        item, preparation_status=choice(ExamPreparationStatus, preparation_status)
+    )
     academic.update_exam(db, updated)
     return updated
 

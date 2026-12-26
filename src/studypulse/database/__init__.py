@@ -43,20 +43,31 @@ def insert(
     if record.id is not None:
         raise ValueError("New records must have an unset ID")
     if isinstance(record, Course):
-        connection.execute("INSERT INTO courses (name) VALUES (?)", (record.name.strip(),))
+        connection.execute(
+            "INSERT INTO courses (name) VALUES (?)", (record.name.strip(),)
+        )
     elif isinstance(record, Assignment):
         connection.execute(
             """INSERT INTO assignments (course_id, title, due_date, priority, status)
                VALUES (?, ?, ?, ?, ?)""",
-            (record.course_id, record.title.strip(), record.due_date.isoformat(),
-             record.priority, record.status),
+            (
+                record.course_id,
+                record.title.strip(),
+                record.due_date.isoformat(),
+                record.priority,
+                record.status,
+            ),
         )
     elif isinstance(record, Exam):
         connection.execute(
             """INSERT INTO exams (course_id, name, exam_date, preparation_status)
                VALUES (?, ?, ?, ?)""",
-            (record.course_id, record.name.strip(), record.exam_date.isoformat(),
-             record.preparation_status),
+            (
+                record.course_id,
+                record.name.strip(),
+                record.exam_date.isoformat(),
+                record.preparation_status,
+            ),
         )
     else:
         connection.execute(

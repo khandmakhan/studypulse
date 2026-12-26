@@ -13,8 +13,12 @@ from .validation import calendar_date, choice, identifier, reference_day, text
 
 
 def _validated(
-    db: Connection, course_id: int, title: str, due_date: date,
-    priority: AssignmentPriority | str, status: AssignmentStatus | str,
+    db: Connection,
+    course_id: int,
+    title: str,
+    due_date: date,
+    priority: AssignmentPriority | str,
+    status: AssignmentStatus | str,
 ) -> Assignment:
     get_course(db, course_id)
     return Assignment(
@@ -27,8 +31,12 @@ def _validated(
 
 
 def create_assignment(
-    db: Connection, course_id: int, title: str, due_date: date,
-    priority: AssignmentPriority | str, status: AssignmentStatus | str = AssignmentStatus.PENDING,
+    db: Connection,
+    course_id: int,
+    title: str,
+    due_date: date,
+    priority: AssignmentPriority | str,
+    status: AssignmentStatus | str = AssignmentStatus.PENDING,
 ) -> Assignment:
     item = _validated(db, course_id, title, due_date, priority, status)
     return replace(item, id=academic.add(db, item))
@@ -43,8 +51,13 @@ def get_assignment(db: Connection, assignment_id: int) -> Assignment:
 
 
 def edit_assignment(
-    db: Connection, assignment_id: int, course_id: int, title: str, due_date: date,
-    priority: AssignmentPriority | str, status: AssignmentStatus | str,
+    db: Connection,
+    assignment_id: int,
+    course_id: int,
+    title: str,
+    due_date: date,
+    priority: AssignmentPriority | str,
+    status: AssignmentStatus | str,
 ) -> Assignment:
     """Replace all editable fields while retaining the record ID."""
     get_assignment(db, assignment_id)
@@ -55,7 +68,9 @@ def edit_assignment(
 
 
 def change_assignment_status(
-    db: Connection, assignment_id: int, status: AssignmentStatus | str,
+    db: Connection,
+    assignment_id: int,
+    status: AssignmentStatus | str,
 ) -> Assignment:
     item = get_assignment(db, assignment_id)
     updated = replace(item, status=choice(AssignmentStatus, status))
@@ -75,10 +90,13 @@ def is_overdue(assignment: Assignment, reference_date: date | None = None) -> bo
 
 
 def list_assignments(
-    db: Connection, *, course_id: int | None = None,
+    db: Connection,
+    *,
+    course_id: int | None = None,
     priority: AssignmentPriority | str | None = None,
     status: AssignmentStatus | str | None = None,
-    overdue: bool | None = None, reference_date: date | None = None,
+    overdue: bool | None = None,
+    reference_date: date | None = None,
 ) -> list[Assignment]:
     """Combine filters in due-date order. None disables an individual filter."""
     if course_id is not None:
@@ -87,7 +105,8 @@ def list_assignments(
         raise ValueError("Overdue must be True, False or None.")
     day = reference_day(reference_date)
     items = academic.assignments(
-        db, course_id,
+        db,
+        course_id,
         choice(AssignmentPriority, priority) if priority is not None else None,
         choice(AssignmentStatus, status) if status is not None else None,
     )

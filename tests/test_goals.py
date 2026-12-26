@@ -39,9 +39,15 @@ def test_upsert_and_delete_by_week(db, course):
         goals.delete_goal(db, MON)
 
 
-@pytest.mark.parametrize(("minutes", "percent", "remaining"), [
-    (0, 0, 120), (90, 75, 30), (120, 100, 0), (150, 125, 0),
-])
+@pytest.mark.parametrize(
+    ("minutes", "percent", "remaining"),
+    [
+        (0, 0, 120),
+        (90, 75, 30),
+        (120, 100, 0),
+        (150, 125, 0),
+    ],
+)
 def test_progress(db, course, other, minutes, percent, remaining):
     goals.set_goal(db, MON, 120)
     study.create_session(db, course, MON - DAY, 10)
