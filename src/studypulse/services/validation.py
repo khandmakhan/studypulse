@@ -5,6 +5,10 @@ from enum import StrEnum
 
 
 def identifier(value: int, field: str) -> int:
+    return positive_integer(value, field)
+
+
+def positive_integer(value: int, field: str) -> int:
     if type(value) is not int or not 0 < value < 2**63:
         raise ValueError(f"{field} must be a positive 64-bit integer.")
     return value
