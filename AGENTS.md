@@ -1,35 +1,84 @@
 # StudyPulse contributor guide
 
-StudyPulse is an individual USTB open-source software development course project.
-Build a local web app for university students to organize courses, assignments
-and exams, record study time and review weekly goals. Keep personal records local.
-Use [the requirements](docs/requirements.md) to check scope and acceptance criteria.
+StudyPulse is a local, single-student academic organizer developed as an
+individual USTB open-source software development project. Check
+[requirements](docs/requirements.md) for the original acceptance criteria
+and [README](README.md) for current behavior.
 
-## Workflow
+## Set up and run
 
-- Complete only the requested development stage. Leave later features and tooling
-  for their own stages. Stage 2 covers planning and documentation only.
-- Preserve genuine incremental Git history. Never fabricate test results,
-  development evidence or backdated work. Report what was actually checked.
-- Obtain explicit project owner approval before creating commits or pushing changes.
-- Never commit databases containing personal data, secrets, virtual environments
-  or caches. Inspect staged changes for sensitive content.
+From the repository root with uv and Git installed, run
 
-## Planned implementation
+```sh
+uv python install 3.14
+uv sync --locked --dev
+uv run studypulse
+```
 
-- Use Python 3.14 and uv. Keep Streamlit pages focused on input and presentation.
-- Isolate SQLite operations in the database layer. Put validation, date rules
-  and progress calculations in business logic. Use Pandas for analytics and
-  Plotly for charts. Keep business rules independent of Streamlit.
-- Use type hints, meaningful names and focused functions. Add docstrings where
-  contracts, assumptions or edge cases need explanation.
-- Validate inputs before writes. Use parameterized queries and transactions.
-  Handle expected failures with actionable messages and preserve existing data.
+Open the printed local URL. Use `uv run studypulse --server.port=8502` to
+change the port. Stop with Ctrl+C. For Wheel installation, follow the README
+and invoke `studypulse` from the desired working directory.
 
-## Quality checks for later stages
+## Architecture
 
-Use pytest and pytest-cov for testing and coverage, Ruff for linting and
-formatting, pre-commit for local checks and GitHub Actions for continuous
-integration. Test normal cases, boundaries and invalid inputs. Keep tests
-independent and reproducible with fixed dates, synthetic data and a fresh
-temporary database per database test. Never rely on test order or personal files.
+Under `src/studypulse/`, preserve these responsibilities.
+
+- `__init__.py` provides `studypulse:main`, which starts Streamlit on
+  loopback and forwards CLI flags. `app.py` routes the eight sidebar pages.
+- `ui/records.py` handles courses, assignments, exams and sessions.
+  `ui/reports.py` renders the dashboard, goals and Plotly analytics.
+  `ui/downloads.py` provides CSV downloads. `ui/common.py` resolves the
+  database path, wraps service calls and displays errors and save notices.
+- `models.py` defines records and enums. `services/` validates input,
+  coordinates changes and computes deadlines, countdowns and goal progress.
+  Keep business rules independent of Streamlit. Use local calendar dates
+  and Monday–Sunday weeks.
+- `database/` owns the schema, foreign keys, transactions and parameterized
+  queries. Validate before writes and let failures escape the transaction
+  so it rolls back. Give users actionable errors without exposing paths.
+- `analytics/` aggregates study time with Pandas. `exports/` serializes
+  UTF-8 CSV with stable headers. Keep both usable without a running app.
+
+## Data and change safety
+
+- Keep records local. The default is `studypulse.sqlite3` in the process
+  working directory. Set `STUDYPULSE_DB` to a dedicated scratch file for
+  manual checks. Never test against personal records.
+- Keep databases, sidecars, personal exports, secrets, virtual environments,
+  caches and generated archives out of Git. Inspect `git status --short`
+  and `git diff --cached` before committing. Custom filenames may bypass ignores.
+- Stay within the requested scope. Preserve existing records and relationships
+  when changing storage. Document any migration and test it on synthetic data.
+- Use type hints, focused functions and meaningful names. Document contracts
+  and unusual edge cases. Update tests and user documentation alongside changes.
+  Refresh `uv.lock` with `uv lock` when dependency changes require it.
+- Preserve genuine history. Report only checks actually performed. Obtain
+  explicit owner approval before committing, pushing or publishing.
+
+## Verify changes
+
+```sh
+uv run ruff check .
+uv run ruff format --check .
+uv run pre-commit install
+uv run pre-commit run --all-files
+uv run pytest
+uv run pytest --cov=studypulse --cov-branch --cov-report=term-missing
+uv build
+```
+
+Ruff targets `py314` with line length 88 and lint groups `E4`, `E7`, `E9`,
+`F` and `I`. Install hooks once per checkout. Both local Python hooks
+run Ruff through `uv run --locked` and check without rewriting files.
+
+Cover normal, boundary and invalid inputs. Use fixed reference dates,
+synthetic records and a fresh temporary database per storage test. Keep tests
+order-independent. Exercise changed page flows with Streamlit AppTest.
+
+On pushes and pull requests, `.github/workflows/ci.yml` uses Ubuntu and
+Python 3.14 for locked sync, Ruff, pytest with branch coverage and package
+builds. It checks exact archive contents and the console entry point before
+uploading `studypulse-distributions`. Keep those checks aligned with intended
+package changes. Inspect both archives in `dist/` for modules, license,
+metadata and accidental private files. Verify installation separately in a
+clean environment outside the checkout before claiming Wheel installation works.
